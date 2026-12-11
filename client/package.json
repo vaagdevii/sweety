@@ -40,5 +40,8 @@
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0",
     "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
