@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle, Sparkles } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { authApi } from '../../api/endpoints'
 import { loginSchema } from '../../lib/validation'
 import { Button } from '../../components/ui/Button'
@@ -11,8 +11,7 @@ import { AuthLayout } from './AuthLayout'
 import { PasswordInput } from './PasswordInput'
 import { useAuth } from './authContext'
 import { applyServerErrors } from './serverErrors'
-
-const DEMO = { email: 'demo@sweety.app', password: 'Demo@1234' }
+import { DemoAccounts } from './DemoAccounts'
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -21,7 +20,6 @@ export default function LoginPage() {
     register,
     handleSubmit,
     setError,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema) })
 
@@ -34,15 +32,20 @@ export default function LoginPage() {
     }
   }
 
-  const fillDemo = () => {
-    setValue('email', DEMO.email, { shouldValidate: true })
-    setValue('password', DEMO.password, { shouldValidate: true })
+  // Demo cards sign in directly. If the demo data hasn't been seeded, say how to fix it.
+  const demoSignIn = async (credentials) => {
+    setFormError(null)
+    try {
+      signIn(await authApi.login(credentials))
+    } catch (err) {
+      setFormError(err.status === 401 ? 'Demo accounts aren’t set up yet. Run “npm run seed” in the server folder.' : err.message)
+    }
   }
 
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Log in to see today’s readings."
+      subtitle="Log in to your Sweety account."
       footer={
         <>
           New to Sweety?{' '}
@@ -69,17 +72,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <button
-        type="button"
-        onClick={fillDemo}
-        className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 px-4 py-3 text-left text-sm transition hover:border-brand-300 hover:bg-brand-50"
-      >
-        <Sparkles className="size-5 shrink-0 text-brand-500" aria-hidden />
-        <span>
-          <span className="font-semibold text-brand-800">Just looking around?</span>{' '}
-          <span className="text-slate-600">Fill in the demo account.</span>
-        </span>
-      </button>
+      <DemoAccounts onSignIn={demoSignIn} />
     </AuthLayout>
   )
 }

@@ -4,7 +4,7 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 
 **Stack:** React 19 + Vite · Node.js + Express 5 · PostgreSQL · Redis + BullMQ (optional) · Docker
 
-> **Try it:** after seeding, log in as `demo@sweety.app` / `Demo@1234` (patient) or `doctor@sweety.app` / `Doctor@1234` (doctor). The login page has a one-click "fill in the demo account" button.
+> **Try it:** after seeding, open the login page and pick a demo card. **Patient**: Asha Verma (`demo@sweety.app` / `Demo@1234`); **Doctor**: Dr. Meera Iyer (`doctor@sweety.app` / `Doctor@1234`). Each card signs you in with one click.
 
 ---
 
