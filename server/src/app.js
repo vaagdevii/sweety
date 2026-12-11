@@ -22,7 +22,20 @@ function createApp() {
   app.use(cors({ origin: env.CLIENT_ORIGIN }));
   app.use(compression());
   app.use(express.json({ limit: '10kb' }));
-  if (!env.isTest) app.use(pinoHttp({ logger }));
+  if (!env.isTest) {
+    app.use(
+      pinoHttp({
+        logger,
+        // Docker's health check hits /api/health every 10 s; logging it would bury real traffic.
+        autoLogging: { ignore: (req) => req.url === '/api/health' },
+        // One compact line per request instead of every header.
+        serializers: {
+          req: (req) => ({ method: req.method, url: req.url }),
+          res: (res) => ({ statusCode: res.statusCode }),
+        },
+      }),
+    );
+  }
 
   app.get('/api/health', async (_req, res) => {
     await query('SELECT 1');
