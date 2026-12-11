@@ -1,4 +1,6 @@
-require('dotenv').config({ quiet: true });
+const path = require('node:path');
+// Load server/.env no matter which directory the process was started from.
+require('dotenv').config({ path: path.join(__dirname, '../../.env'), quiet: true });
 const { z } = require('zod');
 
 // Validate configuration once at startup so a missing variable fails fast with a clear message.
