@@ -2,6 +2,8 @@
 
 Sweety lets a person with diabetes log up to **four blood glucose readings a day** (Morning fasting, After breakfast, After lunch, After dinner) and see **daily, month-to-date and monthly reports**, explained in plain words. Patients can share their reports with their doctor, who gets a read-only view.
 
+**Live demo:** https://sweety-tau.vercel.app (free hosting: the first load can take up to a minute while the server wakes up)
+
 **Stack:** React 19 + Vite · Node.js + Express 5 · PostgreSQL · Redis + BullMQ (optional) · Docker
 
 > **Try it:** after seeding, open the login page and pick a demo card. **Patient**: Asha Verma (`demo@sweety.app` / `Demo@1234`); **Doctor**: Dr. Meera Iyer (`doctor@sweety.app` / `Doctor@1234`). Each card signs you in with one click.
