@@ -1,6 +1,7 @@
 const AppError = require('../../utils/AppError');
 const { SLOTS, MAX_READINGS_PER_DAY, withArticle } = require('../../utils/slots');
 const { MESSAGES } = require('./readings.schema');
+const { reportCache } = require('../../cache');
 const repo = require('./readings.repository');
 
 const PG_UNIQUE_VIOLATION = '23505';
@@ -39,7 +40,9 @@ async function get(userId, id) {
 
 async function create(userId, input) {
   await assertDayRules(userId, input);
-  return persist(() => repo.create(userId, input), input.slot);
+  const reading = await persist(() => repo.create(userId, input), input.slot);
+  await reportCache.invalidate(userId);
+  return reading;
 }
 
 async function update(userId, id, changes) {
@@ -50,12 +53,15 @@ async function update(userId, id, changes) {
     value: changes.value ?? current.value,
   };
   if (next.date !== current.date || next.slot !== current.slot) await assertDayRules(userId, next, id);
-  return persist(() => repo.update(userId, id, next), next.slot);
+  const reading = await persist(() => repo.update(userId, id, next), next.slot);
+  await reportCache.invalidate(userId);
+  return reading;
 }
 
 async function remove(userId, id) {
   const removed = await repo.remove(userId, id);
   if (!removed) throw AppError.notFound(NOT_FOUND);
+  await reportCache.invalidate(userId);
   return removed;
 }
 
