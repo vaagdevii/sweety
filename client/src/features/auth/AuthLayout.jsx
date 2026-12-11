@@ -20,9 +20,9 @@ export function AuthLayout({ title, subtitle, children, footer }) {
         <Logo light />
         <div className="relative my-auto max-w-md">
           <h2 className="font-display text-4xl font-extrabold leading-tight text-white">
-            Steady sugar.
+            Track the sugar,
             <br />
-            Sweeter days.
+            keep the sweetness.
           </h2>
           <ul className="mt-8 space-y-4">
             {BENEFITS.map(({ icon: Icon, text }) => (
