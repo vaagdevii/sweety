@@ -1,0 +1,38 @@
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const compression = require('compression');
+const pinoHttp = require('pino-http');
+const env = require('./config/env');
+const { query } = require('./config/db');
+const logger = require('./utils/logger');
+const { errorHandler, notFound } = require('./middleware/errorHandler');
+
+const authRoutes = require('./modules/auth/auth.routes');
+const readingRoutes = require('./modules/readings/readings.routes');
+
+/** Builds the Express app without listening, so tests can drive it with Supertest. */
+function createApp() {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: env.CLIENT_ORIGIN }));
+  app.use(compression());
+  app.use(express.json({ limit: '10kb' }));
+  if (!env.isTest) app.use(pinoHttp({ logger }));
+
+  app.get('/api/health', async (_req, res) => {
+    await query('SELECT 1');
+    res.json({ status: 'ok' });
+  });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/readings', readingRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}
+
+module.exports = { createApp };
