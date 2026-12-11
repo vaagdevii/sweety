@@ -1,4 +1,4 @@
-import { compareMonths, dayVerdict, learnTopics, monthDays } from './insights'
+import { compareMonths, dayVerdict, learnTopics, monthDays, monthJourney } from './insights'
 
 const r = (slot, value, date = '2026-12-10') => ({ slot, value, date })
 
@@ -38,4 +38,17 @@ test('monthDays fills every day of the month', () => {
 test('learnTopics follows the readings', () => {
   expect(learnTopics([r('after_lunch', 60), r('after_lunch', 250)]).map((t) => t.key)).toEqual(['low', 'high'])
   expect(learnTopics([r('after_lunch', 120)]).map((t) => t.key)).toEqual(['glucose'])
+})
+
+test('monthJourney counts days in range and finds the extremes', () => {
+  const days = monthDays('2026-12', [
+    r('after_lunch', 120, '2026-12-01'),
+    r('after_lunch', 250, '2026-12-02'),
+    r('after_lunch', 60, '2026-12-03'),
+  ])
+  const j = monthJourney(days)
+  expect(j.text).toBe('In the green on 1 of 3 days')
+  expect(j.highest.date).toBe('2026-12-02')
+  expect(j.lowest.date).toBe('2026-12-03')
+  expect(monthJourney(monthDays('2026-12', []))).toBeNull()
 })

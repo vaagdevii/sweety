@@ -43,12 +43,13 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 1. **The day as a story:** a verdict ("Great day!", "Watch for lows"), one or two sentences ("3 of 4 readings were in the target range. Highest was 260 mg/dl after dinner."), and the day drawn as a sunrise → night timeline of the four readings.
 2. **This month vs last month:** a speedometer gauge for each average (low · target · high zones) and a comparison sentence ("21.1 mg/dl lower than last month").
 3. **Your month in colours:** a calendar where each day is tinted by its average, with one dot per reading; tap a day to open it.
-4. **Time in range:** a donut showing the share of the month's readings that were low, in range or high.
-5. **Good to know:** articles from **MedlinePlus** (U.S. National Library of Medicine, free public API), chosen from the month's readings: lows → *Know the signs of low blood sugar*; highs → *high blood sugar*; each with the official summary, the symptoms to watch for, and a link to the full page.
+4. **Your month at a glance:** one line of daily averages over coloured zones. If the line stays in the green, the month went well; the best and worst days are labelled.
+5. **Time in range:** a donut showing the share of the month's readings that were low, in range or high.
+6. **Good to know:** articles from **MedlinePlus** (U.S. National Library of Medicine, free public API), chosen from the month's readings: lows → *Know the signs of low blood sugar*; highs → *high blood sugar*; each with the official summary, the symptoms to watch for, and a link to the full page.
 
 **Bonus (all implemented)**
 - **Pagination:** `GET /api/readings?page=1&limit=20` returns `{ data, meta: { page, limit, total, pages } }`; the History page pages through it.
-- **Charts:** a month colour calendar, speedometer gauges for the averages and a time-in-range donut, drawn as plain SVG (no chart library). I chose these over line charts because patients read them at a glance.
+- **Charts:** a **line chart** of each day's average across the month (Recharts), drawn over coloured zones (amber low · green target · red high) with the highest and lowest days labelled and a plain headline ("In the green on 8 of 10 days"), plus a colour calendar, speedometer gauges and a time-in-range donut. Recharts is lazy-loaded, so only the Reports page downloads it.
 - **Docker:** `docker-compose.yml` starts PostgreSQL, Redis, the API, the reminder worker and the web app (nginx).
 - **Frontend tests:** React Testing Library tests for the reading form.
 - **Redis caching:** report results are cached and invalidated whenever a reading changes.
@@ -211,14 +212,14 @@ reminder_logs    UNIQUE (user_id, log_date)                 makes the job idempo
 - **Bulk seed:** readings are inserted with a single `INSERT … SELECT * FROM unnest(…)`.
 - **External content is fetched server-side and cached for 24 h** (Redis, or memory without it), with a 6-second timeout. MedlinePlus HTML is converted to plain text on the server, so the browser never renders third-party markup; if MedlinePlus is down the card is simply hidden.
 - **Dates are strings end to end** (`'YYYY-MM-DD'`, with the pg DATE parser overridden), so no time-zone conversion can shift a reading to another day. "Today" is computed in `APP_TIMEZONE`.
-- **Client:** every page is code-split, report visuals are lightweight SVG (no chart library), TanStack Query caches server data and refetches only what a change invalidates, and static assets are served with long-lived cache headers by nginx.
+- **Client:** every page is code-split, Recharts loads only with the month chart, TanStack Query caches server data and refetches only what a change invalidates, and static assets are served with long-lived cache headers by nginx.
 - **Security:** helmet headers, CORS limited to the client origin, a 10 kB JSON body limit, rate-limited auth endpoints, parameterised SQL only, a timing-safe login (an unknown email costs the same bcrypt time), and secrets redacted from logs.
 
 ## Testing
 
 ```bash
 cd server && npm test     # 72 tests: dates, validation, cache, auth, readings, reports, MedlinePlus parsing, sharing, doctor, reminder job
-cd client && npm test     # 23 tests: reading form (React Testing Library), plain-language report wording, bands, dates
+cd client && npm test     # 24 tests: reading form (React Testing Library), plain-language report wording, bands, dates
 ```
 
 Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migrations before each run. They cover every validation message, data isolation between users, report maths and rounding (including January and leap years), cache invalidation, doctor access rules, and running the reminder job twice without duplicates.

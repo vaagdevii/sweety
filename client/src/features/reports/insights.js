@@ -57,6 +57,19 @@ export function monthDays(month, points) {
   })
 }
 
+/**
+ * Headline for the month chart: how many logged days averaged in range, and which days had the
+ * highest and lowest averages (labelled on the chart).
+ */
+export function monthJourney(days) {
+  const logged = days.filter((d) => d.count)
+  if (!logged.length) return null
+  const inRange = logged.filter((d) => d.band.key === 'in_range').length
+  const highest = logged.reduce((a, b) => (b.average > a.average ? b : a))
+  const lowest = logged.reduce((a, b) => (b.average < a.average ? b : a))
+  return { logged: logged.length, inRange, highest, lowest, text: `In the green on ${inRange} of ${logged.length} day${logged.length === 1 ? '' : 's'}` }
+}
+
 /** Which MedlinePlus topics are relevant, given this month's readings. */
 export function learnTopics(points) {
   const bands = points.map((p) => bandOf(p.value).key)

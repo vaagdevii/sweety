@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, CalendarRange, LineChart } from 'lucide-react'
 import { formatDate, monthOf } from '../../lib/dates'
@@ -8,6 +9,9 @@ import { MonthCalendar } from './MonthCalendar'
 import { TimeInRange } from './TimeInRange'
 import { LearnCards } from './LearnCards'
 import { compareMonths } from './insights'
+
+// Recharts is only downloaded when the chart is shown.
+const MonthJourneyChart = lazy(() => import('./MonthJourneyChart'))
 
 function Panel({ title, subtitle, children, className }) {
   return (
@@ -23,8 +27,9 @@ function Panel({ title, subtitle, children, className }) {
  * Patient-friendly reports for one person and one selected date, top to bottom:
  *   1. the day as a story          (daily report)
  *   2. month so far vs last month  (month-to-date + monthly reports)
- *   3. the month in colours and time in range
- *   4. "Good to know" articles from MedlinePlus, chosen from the readings
+ *   3. the month at a glance (line over coloured zones)
+ *   4. the month in colours and time in range
+ *   5. "Good to know" articles from MedlinePlus, chosen from the readings
  * Shared by the patient's Reports page and the doctor's read-only view (`fetchers` + `keyPrefix`).
  */
 export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
@@ -62,6 +67,16 @@ export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
           </>
         )}
       </div>
+
+      {points.length > 0 && (
+        <Panel title={`Your month at a glance · ${monthName}`}>
+          <div className="mt-3">
+            <Suspense fallback={<Skeleton className="h-72" />}>
+              <MonthJourneyChart month={month} points={points} />
+            </Suspense>
+          </div>
+        </Panel>
+      )}
 
       {trend.isError ? (
         <ErrorState error={trend.error} onRetry={trend.refetch} />
