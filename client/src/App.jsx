@@ -1,7 +1,60 @@
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { AppShell } from './layout/AppShell'
+import { GuestOnly, RequireAuth } from './layout/RouteGuards'
+import { Skeleton } from './components/ui/Feedback'
+
+// Each page is its own chunk: users download only the screens they open.
+const LoginPage = lazy(() => import('./features/auth/LoginPage'))
+const RegisterPage = lazy(() => import('./features/auth/RegisterPage'))
+const TodayPage = lazy(() => import('./features/readings/TodayPage'))
+const HistoryPage = lazy(() => import('./features/readings/HistoryPage'))
+const ReportsPage = lazy(() => import('./features/reports/ReportsPage'))
+const PatientsPage = lazy(() => import('./features/doctor/PatientsPage'))
+const PatientReportPage = lazy(() => import('./features/doctor/PatientReportPage'))
+
+const page = (Component) => (
+  <Suspense fallback={<Skeleton className="h-96" />}>
+    <Component />
+  </Suspense>
+)
+
+const router = createBrowserRouter([
+  {
+    element: <GuestOnly />,
+    children: [
+      { path: '/login', element: page(LoginPage) },
+      { path: '/register', element: page(RegisterPage) },
+    ],
+  },
+  {
+    element: <RequireAuth role="patient" />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: page(TodayPage) },
+          { path: 'history', element: page(HistoryPage) },
+          { path: 'reports', element: page(ReportsPage) },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireAuth role="doctor" />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: 'patients', element: page(PatientsPage) },
+          { path: 'patients/:patientId', element: page(PatientReportPage) },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+])
+
 export default function App() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 text-slate-800">
-      <h1 className="text-3xl font-semibold">Sweety is set up</h1>
-    </main>
-  )
+  return <RouterProvider router={router} />
 }
