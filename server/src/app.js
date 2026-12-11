@@ -10,6 +10,8 @@ const { errorHandler, notFound } = require('./middleware/errorHandler');
 
 const authRoutes = require('./modules/auth/auth.routes');
 const readingRoutes = require('./modules/readings/readings.routes');
+const reportRoutes = require('./modules/reports/reports.routes');
+const doctorRoutes = require('./modules/doctor/doctor.routes');
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
 function createApp() {
@@ -29,6 +31,8 @@ function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingRoutes);
+  app.use('/api/reports', reportRoutes);
+  app.use('/api/doctor', doctorRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
