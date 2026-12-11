@@ -17,12 +17,12 @@ export function MonthCalendar({ month, points, selected, onSelect }) {
 
   return (
     <div>
-      <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400" aria-hidden>
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:gap-1.5" aria-hidden>
         {WEEKDAYS.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-7 gap-1.5" role="grid" aria-label={formatDate(`${month}-01`, 'MMMM yyyy')}>
+      <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-1.5" role="grid" aria-label={formatDate(`${month}-01`, 'MMMM yyyy')}>
         {Array.from({ length: lead }, (_, i) => (
           <span key={`pad-${i}`} aria-hidden />
         ))}

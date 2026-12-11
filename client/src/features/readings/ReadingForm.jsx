@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Trash2 } from 'lucide-react'
 import { SLOTS, VALUE_MAX, VALUE_MIN } from '../../lib/constants'
 import { readingSchema } from '../../lib/validation'
 import { todayIso } from '../../lib/dates'
@@ -18,7 +18,7 @@ import { applyServerErrors } from '../auth/serverErrors'
  *  - onDateChange: lets the parent load taken slots for another date
  *  - onSubmit(values) → resolves, or rejects with an ApiError whose fields map onto inputs
  */
-export function ReadingForm({ initial, takenSlots = [], onDateChange, onSubmit, onCancel, submitLabel = 'Save reading' }) {
+export function ReadingForm({ initial, takenSlots = [], onDateChange, onSubmit, onCancel, onDelete, submitLabel = 'Save reading' }) {
   const [formError, setFormError] = useState(null)
   const {
     register,
@@ -66,7 +66,7 @@ export function ReadingForm({ initial, takenSlots = [], onDateChange, onSubmit, 
               data-autofocus
               inputMode="numeric"
               placeholder="e.g. 112"
-              className={cn(inputClass(errors.value), 'h-16 pr-24 font-display text-3xl font-bold tabular')}
+              className={cn(inputClass(errors.value), 'h-16 pr-24 font-display text-3xl! font-bold tabular')}
             />
             <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center gap-2">
               {showPreview && <BandPill value={numeric} />}
@@ -120,6 +120,11 @@ export function ReadingForm({ initial, takenSlots = [], onDateChange, onSubmit, 
       </Field>
 
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+        {onDelete && (
+          <Button type="button" variant="ghost" onClick={onDelete} className="text-rose-600! hover:bg-rose-50 sm:mr-auto">
+            <Trash2 className="size-4" aria-hidden /> Delete reading
+          </Button>
+        )}
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancel

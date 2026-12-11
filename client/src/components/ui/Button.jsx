@@ -42,7 +42,7 @@ export function IconButton({ label, className, children, ...props }) {
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700',
+        'inline-flex size-10 items-center justify-center rounded-lg sm:size-9 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700',
         className,
       )}
       {...props}

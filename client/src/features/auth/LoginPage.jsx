@@ -49,7 +49,7 @@ export default function LoginPage() {
       footer={
         <>
           New to Sweety?{' '}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
+          <Link to="/register" className="inline-block py-2 font-semibold text-brand-700 hover:underline">
             Create an account
           </Link>
         </>

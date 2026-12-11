@@ -11,7 +11,7 @@ import { compareMonths } from './insights'
 
 function Panel({ title, subtitle, children, className }) {
   return (
-    <section className={`card p-5 ${className ?? ''}`} aria-label={title}>
+    <section className={`card p-4 sm:p-5 ${className ?? ''}`} aria-label={title}>
       <h2 className="text-base font-bold">{title}</h2>
       {subtitle && <p className="mb-5 text-xs text-slate-500">{subtitle}</p>}
       {children}
@@ -66,7 +66,7 @@ export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
       {trend.isError ? (
         <ErrorState error={trend.error} onRetry={trend.refetch} />
       ) : (
-        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
           <Panel title={`Your month in colours · ${monthName}`} subtitle="Each day is coloured by its average. Tap a day to see it above.">
             {trend.isPending ? <Skeleton className="h-80" /> : <MonthCalendar month={month} points={points} selected={date} onSelect={showDay} />}
           </Panel>

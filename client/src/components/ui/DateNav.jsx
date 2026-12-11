@@ -12,7 +12,7 @@ export function DateNav({ value, onChange }) {
         <IconButton label="Previous day" onClick={() => onChange(addDays(value, -1))}>
           <ChevronLeft className="size-5" />
         </IconButton>
-        <label className="relative cursor-pointer rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+        <label className="relative cursor-pointer rounded-lg px-2 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 sm:py-1.5">
           <span className="whitespace-nowrap tabular">{formatDate(value, 'EEE, d MMM')}</span>
           <input
             type="date"

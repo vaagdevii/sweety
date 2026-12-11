@@ -54,7 +54,7 @@ export function DayStory({ report }) {
       className={cn('overflow-hidden rounded-3xl bg-gradient-to-br p-6 shadow-(--shadow-card) ring-1 sm:p-8', tone.box)}
       aria-label="Daily report"
     >
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center [&>*]:min-w-0">
         <div>
           <p className="text-sm font-medium text-slate-500">{formatDate(range.from, 'EEEE, d MMMM')}</p>
           <h2 className="mt-2 flex items-center gap-3 text-3xl font-extrabold">

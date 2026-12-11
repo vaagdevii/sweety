@@ -15,7 +15,7 @@ export function SlotCard({ slot, reading, onAdd, onEdit, onDelete, index = 0 }) 
         {...enter}
         type="button"
         onClick={onAdd}
-        className="group flex min-h-44 flex-col justify-between rounded-2xl border-2 border-dashed border-slate-200 bg-white/50 p-5 text-left transition hover:border-brand-300 hover:bg-brand-50/40"
+        className="group flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-white/50 p-4 text-left transition hover:border-brand-300 hover:bg-brand-50/40 sm:min-h-44 sm:flex-col sm:items-stretch sm:p-5"
       >
         <div className="flex items-center gap-3">
           <SlotIcon slot={slot} />
@@ -24,21 +24,21 @@ export function SlotCard({ slot, reading, onAdd, onEdit, onDelete, index = 0 }) 
             <p className="text-xs text-slate-500">{meta.hint}</p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-2 self-start rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 transition group-hover:bg-brand-700">
-          <Plus className="size-4" aria-hidden /> Log reading
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 transition group-hover:bg-brand-700 sm:self-start">
+          <Plus className="size-4" aria-hidden /> Log<span className="hidden sm:inline"> reading</span>
         </span>
       </motion.button>
     )
   }
 
   return (
-    <motion.article {...enter} className="card flex min-h-44 flex-col justify-between p-5" aria-label={`${meta.label}: ${reading.value} mg/dl`}>
+    <motion.article {...enter} className="card flex flex-col justify-between p-4 sm:min-h-44 sm:p-5" aria-label={`${meta.label}: ${reading.value} mg/dl`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <SlotIcon slot={slot} />
           <div>
             <p className="font-semibold text-slate-900">{meta.label}</p>
-            <p className="text-xs text-slate-500">{meta.hint}</p>
+            <p className="hidden text-xs text-slate-500 sm:block">{meta.hint}</p>
           </div>
         </div>
         <div className="-mr-2 -mt-1 flex">
@@ -51,9 +51,9 @@ export function SlotCard({ slot, reading, onAdd, onEdit, onDelete, index = 0 }) 
         </div>
       </div>
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-3 space-y-3 sm:mt-5">
         <div className="flex items-end justify-between gap-3">
-          <p className="font-display text-4xl font-extrabold leading-none text-slate-900 tabular">
+          <p className="font-display text-3xl font-extrabold leading-none text-slate-900 tabular sm:text-4xl">
             {reading.value}
             <span className="ml-1.5 text-sm font-medium text-slate-400">mg/dl</span>
           </p>

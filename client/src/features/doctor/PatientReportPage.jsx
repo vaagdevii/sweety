@@ -21,7 +21,7 @@ export default function PatientReportPage() {
 
   return (
     <>
-      <Link to="/patients" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-brand-700">
+      <Link to="/patients" className="mb-2 inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-slate-500 hover:text-brand-700">
         <ArrowLeft className="size-4" /> All patients
       </Link>
       <PageHeader title={name} subtitle="Reports" actions={<DateNav value={date} onChange={setDate} />} />

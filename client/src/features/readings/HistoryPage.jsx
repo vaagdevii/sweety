@@ -57,9 +57,37 @@ export default function HistoryPage() {
         </div>
       ) : (
         <div className={`card overflow-hidden transition-opacity ${history.isPlaceholderData ? 'opacity-60' : ''}`}>
-          <table className="w-full text-sm">
+          {/* Phones: a tappable list (tap a reading to edit or delete it) */}
+          <ul className="divide-y divide-slate-100 sm:hidden" aria-label={`Readings for ${month}`}>
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(r)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-slate-50"
+                  aria-label={`${SLOT_BY_KEY[r.slot].label} on ${formatDate(r.date, 'd MMMM')}: ${r.value} mg/dl. Tap to edit.`}
+                >
+                  <SlotIcon slot={r.slot} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium leading-tight text-slate-800">{SLOT_BY_KEY[r.slot].label}</span>
+                    <span className="block text-xs text-slate-500">{formatDate(r.date, 'EEE, d MMM')}</span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="whitespace-nowrap font-display text-base font-bold text-slate-900 tabular">
+                      {r.value} <span className="text-xs font-medium text-slate-400">mg/dl</span>
+                    </span>
+                    <BandPill value={r.value} className="px-2 py-0.5 text-[11px]" />
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-slate-300" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {/* Tablets and desktop: a table with inline actions */}
+          <table className="hidden w-full text-sm sm:table">
             <caption className="sr-only">Readings for {month}</caption>
-            <thead className="hidden bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:table-header-group">
+            <thead className="bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3">Date</th>
                 <th className="px-5 py-3">Time slot</th>
@@ -70,23 +98,21 @@ export default function HistoryPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {rows.map((r) => (
-                <tr key={r.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 px-4 py-3 hover:bg-slate-50/60 sm:table-row sm:p-0">
-                  <td className="col-span-3 text-xs text-slate-500 sm:px-5 sm:py-3 sm:text-sm sm:text-slate-700">
-                    {formatDate(r.date, 'EEE, d MMM')}
-                  </td>
-                  <td className="sm:px-5 sm:py-3">
+                <tr key={r.id} className="hover:bg-slate-50/60">
+                  <td className="px-5 py-3 text-slate-700">{formatDate(r.date, 'EEE, d MMM')}</td>
+                  <td className="px-5 py-3">
                     <span className="flex items-center gap-3">
                       <SlotIcon slot={r.slot} size="sm" />
                       <span className="font-medium text-slate-800">{SLOT_BY_KEY[r.slot].label}</span>
                     </span>
                   </td>
-                  <td className="text-right font-display text-base font-bold text-slate-900 tabular sm:px-5 sm:py-3">
+                  <td className="whitespace-nowrap px-5 py-3 text-right font-display text-base font-bold text-slate-900 tabular">
                     {r.value} <span className="text-xs font-medium text-slate-400">mg/dl</span>
                   </td>
-                  <td className="hidden sm:table-cell sm:px-5 sm:py-3">
+                  <td className="px-5 py-3">
                     <BandPill value={r.value} />
                   </td>
-                  <td className="flex justify-end sm:table-cell sm:px-5 sm:py-3">
+                  <td className="px-5 py-3">
                     <span className="flex justify-end">
                       <IconButton label="Edit reading" onClick={() => setEditing(r)}>
                         <Pencil className="size-4" />
@@ -101,7 +127,7 @@ export default function HistoryPage() {
             </tbody>
           </table>
 
-          <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm">
+          <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm sm:px-5">
             <p className="text-slate-500">
               Showing <span className="font-semibold text-slate-800 tabular">{first}–{last}</span> of{' '}
               <span className="font-semibold text-slate-800 tabular">{meta.total}</span>

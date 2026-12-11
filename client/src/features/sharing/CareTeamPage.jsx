@@ -81,7 +81,8 @@ export default function CareTeamPage() {
     <>
       <PageHeader title="Care team" subtitle="Share your reports with your doctor. You stay in control." />
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      {/* min-w-0 lets the columns shrink below their longest line (emails), so phones never scroll sideways */}
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         <div className="space-y-6">
           <section className="card p-6" aria-labelledby="share-heading">
             <h2 id="share-heading" className="text-lg font-bold">
@@ -124,9 +125,8 @@ export default function CareTeamPage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold text-slate-900">{d.name}</p>
-                        <p className="truncate text-xs text-slate-500">
-                          {d.email} · since {formatDate(d.sharedAt.slice(0, 10), 'd MMM yyyy')}
-                        </p>
+                        <p className="truncate text-xs text-slate-500">{d.email}</p>
+                        <p className="text-xs text-slate-400">Since {formatDate(d.sharedAt.slice(0, 10), 'd MMM yyyy')}</p>
                       </div>
                       <Button variant="ghost" size="sm" onClick={() => setRemoving(d)} className="text-rose-600! hover:bg-rose-50 hover:text-rose-700!">
                         <UserMinus className="size-4" aria-hidden /> Remove

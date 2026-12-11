@@ -64,6 +64,7 @@ export function AuthLayout({ title, subtitle, children, footer }) {
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-10 lg:hidden">
             <Logo />
+            <p className="mt-3 font-display text-sm font-semibold text-brand-700">Track the sugar, keep the sweetness.</p>
           </div>
           <h1 className="text-3xl font-extrabold">{title}</h1>
           <p className="mt-2 text-slate-500">{subtitle}</p>

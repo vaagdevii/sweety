@@ -60,7 +60,7 @@ export function LearnCards({ points }) {
               href={data.url}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand-700 hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 self-start py-2 text-sm font-semibold text-brand-700 hover:underline"
             >
               Read the full guide on MedlinePlus <ExternalLink className="size-3.5" aria-hidden />
             </a>

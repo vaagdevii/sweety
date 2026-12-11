@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Modal } from '../../components/ui/Modal'
 import { ReadingForm } from './ReadingForm'
-import { useDayReadings, useSaveReading } from './queries'
+import { useDayReadings, useDeleteReading, useSaveReading } from './queries'
 
 /**
  * Add / edit dialog. `reading` is either an existing reading (edit) or a draft such as
@@ -12,6 +12,7 @@ export function ReadingModal({ reading, onClose }) {
   const [date, setDate] = useState(reading?.date)
   const day = useDayReadings(date ?? reading?.date, { enabled: Boolean(reading) })
   const save = useSaveReading()
+  const remove = useDeleteReading()
   const onDateChange = useCallback((d) => setDate(d), [])
 
   const takenSlots = (day.data ?? []).map((r) => r.slot)
@@ -31,6 +32,7 @@ export function ReadingModal({ reading, onClose }) {
           onDateChange={onDateChange}
           onCancel={onClose}
           submitLabel={editing ? 'Save changes' : 'Save reading'}
+          onDelete={editing ? () => remove.mutate(reading, { onSuccess: onClose }) : undefined}
           onSubmit={async (values) => {
             await save.mutateAsync({ id: reading.id, values })
             onClose()
