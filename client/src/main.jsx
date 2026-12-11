@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'sonner'
 import { AuthProvider } from './features/auth/AuthProvider'
+import { ServerWakeNotice } from './components/ServerWakeNotice'
 import App from './App'
 import './index.css'
 
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <MotionConfig reducedMotion="user">
+          <ServerWakeNotice />
           <App />
           <Toaster position="top-center" richColors closeButton toastOptions={{ className: 'font-sans' }} />
         </MotionConfig>

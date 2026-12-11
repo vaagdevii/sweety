@@ -7,6 +7,7 @@ const { z } = require('zod');
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
+  // One origin, or several separated by commas (e.g. the deployed site and local development).
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   TEST_DATABASE_URL: z.string().optional(),
@@ -15,6 +16,8 @@ const schema = z.object({
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(10),
   APP_TIMEZONE: z.string().default('Asia/Kolkata'),
   REDIS_URL: z.string().optional(),
+  // Number of reverse proxies in front of the API (Render, nginx). Lets rate limiting see real client IPs.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -31,4 +34,5 @@ module.exports = {
   isTest,
   databaseUrl: isTest ? env.TEST_DATABASE_URL || env.DATABASE_URL : env.DATABASE_URL,
   redisUrl: env.REDIS_URL || null,
+  clientOrigins: env.CLIENT_ORIGIN.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
 };

@@ -19,7 +19,8 @@ export class ApiError extends Error {
 }
 
 // Relative '/api': Vite proxies it in development, nginx proxies it in Docker.
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api', timeout: 15_000 })
+// 60 s timeout: a sleeping free-tier server can take that long to answer its first request.
+export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api', timeout: 60_000 })
 
 api.interceptors.request.use((config) => {
   const token = tokenStore.get()

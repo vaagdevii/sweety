@@ -1,0 +1,29 @@
+# Render Blueprint: deploys the API as a free web service.
+# Render → New → Blueprint → pick this repo. Then fill in the two "sync: false" values.
+services:
+  - type: web
+    name: sweety-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    # Apply pending migrations on every deploy, then start the API.
+    startCommand: node src/db/migrate.js && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # your Neon connection string
+      - key: CLIENT_ORIGIN
+        sync: false # your Vercel site, e.g. https://sweety.vercel.app

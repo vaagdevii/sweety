@@ -12,6 +12,7 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 - [Features](#features)
 - [Quick start (local)](#quick-start-local)
 - [Quick start (Docker)](#quick-start-docker)
+- [Deploy (free tier)](#deploy-free-tier)
 - [Scripts](#scripts)
 - [Environment variables](#environment-variables)
 - [Project structure](#project-structure)
@@ -102,6 +103,17 @@ docker compose exec api node src/db/seed.js     # load the demo data
 
 Migrations run automatically when the API container starts. PostgreSQL is exposed on host port **5433** so it never clashes with a local install.
 
+## Deploy (free tier)
+
+Web app on **Vercel**, API on **Render** (`render.yaml`), PostgreSQL on **Neon**. Redis is optional and left out.
+
+1. **Neon:** create a project and copy its connection string. Then, from `server/`, create the tables and demo data:
+   `DATABASE_URL="<neon url>" npm run migrate` and `DATABASE_URL="<neon url>" npm run seed`
+2. **Render:** New → Blueprint → this repo. Set `DATABASE_URL` (Neon) and `CLIENT_ORIGIN` (your Vercel URL). `JWT_SECRET` is generated, migrations run on every deploy and `/api/health` is the health check.
+3. **Vercel:** import the repo with root directory `client` and set `VITE_API_URL=https://<render-service>.onrender.com/api`. `client/vercel.json` handles SPA routes and asset caching.
+
+The free Render service sleeps when idle; the app shows a "Waking up the demo server…" notice and waits up to a minute instead of failing.
+
 ## Scripts
 
 | Where | Command | What it does |
@@ -129,7 +141,8 @@ Migrations run automatically when the API container starts. PostgreSQL is expose
 | `APP_TIMEZONE` | no | `Asia/Kolkata` | Defines "today" for the future-date rule, reports and the reminder job |
 | `REDIS_URL` | no | `redis://localhost:6379` | Enables the report cache and the worker |
 | `PORT` | no | `4000` | API port |
-| `CLIENT_ORIGIN` | no | `http://localhost:5173` | Allowed CORS origin |
+| `CLIENT_ORIGIN` | no | `http://localhost:5173` | Allowed CORS origin(s), comma-separated |
+| `TRUST_PROXY` | no | `0` | Proxies in front of the API (`1` on Render / behind nginx) so rate limiting sees real IPs |
 
 `client/.env` (optional, see [`client/.env.example`](client/.env.example)): `VITE_API_URL`, the API base URL. Leave it unset in development and Docker.
 

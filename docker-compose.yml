@@ -40,6 +40,7 @@ services:
       JWT_EXPIRES_IN: 7d
       APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
       CLIENT_ORIGIN: http://localhost:8080
+      TRUST_PROXY: 1 # behind nginx
     # Apply pending migrations, then start the API.
     command: sh -c "node src/db/migrate.js && node src/server.js"
     depends_on:
