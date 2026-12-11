@@ -12,7 +12,11 @@ export default function PatientReportPage() {
   const patientId = Number(useParams().patientId)
   const [date, setDate] = useState(todayIso)
   const fetchers = useMemo(
-    () => ({ summary: (d) => doctorApi.summary(patientId, d), trend: (m) => doctorApi.trend(patientId, m) }),
+    () => ({
+      summary: (d) => doctorApi.summary(patientId, d),
+      trend: (m) => doctorApi.trend(patientId, m),
+      insights: (d) => doctorApi.insights(patientId, d),
+    }),
     [patientId],
   )
   // Title from the (usually cached) patient list.
@@ -28,7 +32,7 @@ export default function PatientReportPage() {
       <p className="-mt-2 mb-6 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">
         <Eye className="size-3.5" aria-hidden /> Read-only view
       </p>
-      <ReportsView date={date} keyPrefix={['doctor', patientId]} fetchers={fetchers} />
+      <ReportsView date={date} onDateChange={setDate} keyPrefix={['doctor', patientId]} fetchers={fetchers} />
     </>
   )
 }

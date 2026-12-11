@@ -1,90 +1,106 @@
 import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarClock, CalendarDays, CalendarRange, LineChart } from 'lucide-react'
-import { BANDS, SLOT_BY_KEY } from '../../lib/constants'
+import { CalendarClock, CalendarRange, LineChart } from 'lucide-react'
 import { formatDate, monthOf } from '../../lib/dates'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
-import { BandPill, SlotIcon } from '../../components/ui/Glucose'
-import { ReportCard } from './ReportCard'
+import { DayStory } from './DayStory'
+import { PeriodCard } from './PeriodCard'
+import { MonthCalendar } from './MonthCalendar'
+import { SlotPattern } from './SlotPattern'
 import { TimeInRange } from './TimeInRange'
+import { InsightTiles } from './InsightTiles'
+import { LearnCards } from './LearnCards'
+import { compareMonths } from './insights'
 
-const TrendChart = lazy(() => import('./TrendChart'))
+const DailyAverageChart = lazy(() => import('./DailyAverageChart'))
+
+function Panel({ title, subtitle, children, className }) {
+  return (
+    <section className={`card p-5 ${className ?? ''}`} aria-label={title}>
+      <h2 className="text-base font-bold">{title}</h2>
+      {subtitle && <p className="mb-5 text-xs text-slate-500">{subtitle}</p>}
+      {children}
+    </section>
+  )
+}
 
 /**
- * The three reports + monthly trend for one person and one selected date.
- * Shared by the patient's Reports page and the doctor's read-only patient view; the caller
- * passes how to fetch (`fetchers`) and a cache key prefix.
+ * Patient-friendly reports for one person and one selected date, top to bottom:
+ *   1. the day as a story          (daily report)
+ *   2. month so far vs last month  (month-to-date + monthly reports)
+ *   3. the month in colours, time in range, time-of-day pattern, daily average
+ *   4. estimated A1c, streak, days logged
+ *   5. "Good to know" articles from MedlinePlus, chosen from the readings
+ * Shared by the patient's Reports page and the doctor's read-only view (`fetchers` + `keyPrefix`).
  */
-export function ReportsView({ date, keyPrefix, fetchers }) {
+export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
   const month = monthOf(date)
+  const monthName = formatDate(`${month}-01`, 'MMMM yyyy')
   const report = useQuery({ queryKey: [...keyPrefix, 'summary', date], queryFn: () => fetchers.summary(date) })
   const trend = useQuery({ queryKey: [...keyPrefix, 'trend', month], queryFn: () => fetchers.trend(month) })
+  const insights = useQuery({ queryKey: [...keyPrefix, 'insights', date], queryFn: () => fetchers.insights(date) })
+
+  // Picking a day in the calendar shows it in the day story at the top of the page.
+  const showDay = (day) => {
+    onDateChange(day)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   if (report.isError) return <ErrorState error={report.error} onRetry={report.refetch} />
+  const points = trend.data?.points ?? []
 
   return (
     <div className="space-y-6">
-      {report.isPending ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-4">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-72" />)}
-        </div>
+      {report.isPending ? <Skeleton className="h-72" /> : <DayStory report={report.data} />}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {report.isPending ? (
+          [0, 1].map((i) => <Skeleton key={i} className="h-96" />)
+        ) : (
+          <>
+            <PeriodCard
+              title="This month so far"
+              icon={CalendarClock}
+              period={report.data.monthToDate}
+              comparison={compareMonths(report.data.monthToDate.stats, report.data.monthly.stats)}
+              emptyText="No readings so far this month."
+            />
+            <PeriodCard title="Last month" icon={CalendarRange} period={report.data.monthly} emptyText="No readings in the previous month." />
+          </>
+        )}
+      </div>
+
+      {trend.isError ? (
+        <ErrorState error={trend.error} onRetry={trend.refetch} />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-4">
-          <ReportCard index={0} title="Daily" icon={CalendarDays} range={report.data.daily.range} stats={report.data.daily.stats} emptyHint="Nothing logged on this day.">
-            <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4" aria-label="Readings on this day">
-              {report.data.daily.readings.map((r) => (
-                <li key={r.id} className="flex items-center gap-3">
-                  <SlotIcon slot={r.slot} size="sm" />
-                  <span className="text-sm font-medium text-slate-700">{SLOT_BY_KEY[r.slot].label}</span>
-                  <span className="ml-auto font-display font-bold text-slate-900 tabular">{r.value}</span>
-                  <BandPill value={r.value} />
-                </li>
-              ))}
-            </ul>
-          </ReportCard>
-          <ReportCard index={1} title="Month to date" icon={CalendarClock} range={report.data.monthToDate.range} stats={report.data.monthToDate.stats} emptyHint="No readings so far this month." />
-          <ReportCard index={2} title="Last month" icon={CalendarRange} range={report.data.monthly.range} stats={report.data.monthly.stats} emptyHint="No readings in the previous month." />
+        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+          <Panel title={`Your month in colours · ${monthName}`} subtitle="Each day is coloured by its average. Tap a day to see it above.">
+            {trend.isPending ? <Skeleton className="h-80" /> : <MonthCalendar month={month} points={points} selected={date} onSelect={showDay} />}
+          </Panel>
+          <Panel title="Time in range" subtitle={`Share of readings in each zone · ${monthName}`}>
+            {trend.isPending ? <Skeleton className="h-64" /> : points.length ? <TimeInRange bands={trend.data.bands} /> : (
+              <EmptyState compact icon={LineChart} title="No readings this month" />
+            )}
+          </Panel>
         </div>
       )}
 
-      <section className="grid gap-4 xl:grid-cols-[1fr_20rem]" aria-label="Monthly trend">
-        <div className="card p-5">
-          <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold">Trend · {formatDate(`${month}-01`, 'MMMM yyyy')}</h2>
-              <p className="text-xs text-slate-500">Each dot is a reading; the line is the daily average.</p>
-            </div>
-            <ul className="flex flex-wrap gap-3 text-xs text-slate-500">
-              {Object.values(BANDS).map((b) => (
-                <li key={b.key} className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full" style={{ backgroundColor: b.color }} aria-hidden /> {b.label}
-                </li>
-              ))}
-              <li className="flex items-center gap-1.5">
-                <span className="h-0.5 w-4 rounded bg-brand-600" aria-hidden /> Average
-              </li>
-            </ul>
-          </header>
-          {trend.isPending ? (
-            <Skeleton className="h-72" />
-          ) : trend.isError ? (
-            <ErrorState error={trend.error} onRetry={trend.refetch} />
-          ) : trend.data.points.length === 0 ? (
-            <EmptyState icon={LineChart} title="No readings this month">
-              The chart fills in as readings are logged.
-            </EmptyState>
-          ) : (
-            <Suspense fallback={<Skeleton className="h-72" />}>
-              <TrendChart month={month} points={trend.data.points} />
+      {points.length > 0 && (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Panel title="Time of day" subtitle={`Average for each reading time · ${monthName}`}>
+            <SlotPattern points={points} />
+          </Panel>
+          <Panel title="Daily average" subtitle="One point per day; the green band is the target range.">
+            <Suspense fallback={<Skeleton className="h-56" />}>
+              <DailyAverageChart month={month} points={points} />
             </Suspense>
-          )}
+          </Panel>
         </div>
-        <div className="card p-5">
-          <h2 className="text-base font-bold">Time in range</h2>
-          <p className="mb-5 text-xs text-slate-500">{formatDate(`${month}-01`, 'MMMM yyyy')}</p>
-          {trend.isPending ? <Skeleton className="h-56" /> : trend.data && <TimeInRange bands={trend.data.bands} />}
-        </div>
-      </section>
+      )}
+
+      <InsightTiles insights={insights.data} />
+
+      {points.length > 0 && <LearnCards points={points} />}
     </div>
   )
 }

@@ -11,8 +11,8 @@ export default function ReportsPage() {
   const [date, setDate] = useState(todayIso)
   return (
     <>
-      <PageHeader title="Reports" subtitle="Highest, lowest and average for the day, the month so far and last month." actions={<DateNav value={date} onChange={setDate} />} />
-      <ReportsView date={date} keyPrefix={KEY_PREFIX} fetchers={reportsApi} />
+      <PageHeader title="Reports" subtitle="How your sugar levels are doing, in plain words." actions={<DateNav value={date} onChange={setDate} />} />
+      <ReportsView date={date} onDateChange={setDate} keyPrefix={KEY_PREFIX} fetchers={reportsApi} />
     </>
   )
 }
