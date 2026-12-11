@@ -53,7 +53,7 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 - **Frontend tests:** React Testing Library tests for the reading form.
 - **Redis caching:** report results are cached and invalidated whenever a reading changes.
 - **BullMQ background job:** a daily 20:00 job logs every patient with fewer than 4 readings that day.
-- **Doctor role:** doctors see their assigned patients and read-only reports for them.
+- **Doctor role:** patients share their reports with a doctor from the **Care team** page by entering the doctor's email, and can remove access at any time. Doctors see a list of the patients who shared with them and read-only reports for each.
 
 **UX details**
 - The 4-slot board makes the "one per slot" rule visible: logged slots show the value, a band label and a range bar; open slots invite you to log one; taken slots are disabled in the form.
@@ -176,7 +176,10 @@ All responses are JSON. Errors are always `{ "error": { "message", "field?", "fi
 | GET | `/api/reports?date=` | patient | Daily, month-to-date and monthly reports (default: today) |
 | GET | `/api/reports/trend?month=YYYY-MM` | patient | Chart points + low / in-range / high counts |
 | GET | `/api/learn/:topic` | any | `low` · `high` · `glucose`: a MedlinePlus article card, or `null` if MedlinePlus is unreachable |
-| GET | `/api/doctor/patients` | doctor | Assigned patients with their latest reading |
+| GET | `/api/sharing` | patient | Doctors who can see my reports |
+| POST | `/api/sharing` | patient | `{ email }`: share my reports with that doctor (read-only) |
+| DELETE | `/api/sharing/:doctorId` | patient | Stop sharing with that doctor |
+| GET | `/api/doctor/patients` | doctor | Patients who shared with me, with their latest reading |
 | GET | `/api/doctor/patients/:id/reports?date=` | doctor | Read-only reports for an assigned patient |
 | GET | `/api/doctor/patients/:id/trend?month=` | doctor | Read-only trend |
 | GET | `/api/health` | – | Liveness + DB check |
@@ -191,7 +194,7 @@ users            id · name · email · password_hash · role (patient|doctor) �
 readings         id · user_id → users · reading_date DATE · slot ENUM · value_mgdl SMALLINT
                  CHECK (value_mgdl BETWEEN 40 AND 600)
                  UNIQUE (user_id, reading_date, slot)       the rule AND the main index
-doctor_patients  (doctor_id, patient_id) PRIMARY KEY + INDEX (patient_id)
+doctor_patients  (doctor_id, patient_id) PRIMARY KEY + INDEX (patient_id) · created_at (when the patient shared)
 reminder_logs    UNIQUE (user_id, log_date)                 makes the job idempotent
 ```
 
@@ -214,7 +217,7 @@ reminder_logs    UNIQUE (user_id, log_date)                 makes the job idempo
 ## Testing
 
 ```bash
-cd server && npm test     # 66 tests: dates, validation, cache, auth, readings, reports, MedlinePlus parsing, doctor, reminder job
+cd server && npm test     # 72 tests: dates, validation, cache, auth, readings, reports, MedlinePlus parsing, sharing, doctor, reminder job
 cd client && npm test     # 23 tests: reading form (React Testing Library), plain-language report wording, bands, dates
 ```
 
@@ -228,13 +231,13 @@ Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migratio
 - "Monthly" is the whole previous calendar month relative to the selected date (selecting 15 Jan shows 1–31 Dec).
 - Reports cannot be requested for a future date.
 - The Low (< 70) / In range (70–180) / High (> 180) bands are common reference values used only for colour-coding and time-in-range. They are not medical advice, and the app says so.
-- Doctors are created by an admin (the seed script) rather than through public sign-up; sign-up always creates a patient account. Assignments live in `doctor_patients`.
+- Doctor accounts are created by an admin (the seed script) rather than through public sign-up, which always creates a patient account. The **patient** decides who sees their data: sharing is done by the patient, not the doctor, so no one can add themselves to a patient's care team. Links live in `doctor_patients`.
 - Editing a reading may change its value, slot or date; the same rules apply, excluding the reading being edited.
 - "Good to know" content comes from MedlinePlus (U.S. National Library of Medicine) and is credited and linked on every card.
 
 **What I'd improve with more time**
 - Refresh tokens in an httpOnly cookie instead of a token in `localStorage`.
-- An admin screen for assigning patients to doctors, and real reminder delivery (email or push) instead of a log.
+- Invitation emails for sharing (so a doctor without an account can be invited), and real reminder delivery (email or push) instead of a log.
 - End-to-end tests (Playwright) and CI running both test suites and the Docker build on every push.
 - Dark mode, CSV/PDF export of reports, and an optional note per reading (meal, medication).
 - Keyset pagination for very long histories, and partitioning `readings` by month at large scale.

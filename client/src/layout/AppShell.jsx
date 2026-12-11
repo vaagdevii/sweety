@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, CalendarDays, History, LogOut, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, History, LogOut, Stethoscope, Users } from 'lucide-react'
 import { useAuth } from '../features/auth/authContext'
 import { Logo } from '../components/ui/Logo'
 import { cn } from '../lib/cn'
@@ -9,6 +9,7 @@ const NAV = {
     { to: '/', label: 'Today', icon: CalendarDays, end: true },
     { to: '/history', label: 'History', icon: History },
     { to: '/reports', label: 'Reports', icon: BarChart3 },
+    { to: '/care-team', label: 'Care team', icon: Stethoscope },
   ],
   doctor: [{ to: '/patients', label: 'Patients', icon: Users }],
 }

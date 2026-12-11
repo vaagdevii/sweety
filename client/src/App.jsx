@@ -10,6 +10,7 @@ const RegisterPage = lazy(() => import('./features/auth/RegisterPage'))
 const TodayPage = lazy(() => import('./features/readings/TodayPage'))
 const HistoryPage = lazy(() => import('./features/readings/HistoryPage'))
 const ReportsPage = lazy(() => import('./features/reports/ReportsPage'))
+const CareTeamPage = lazy(() => import('./features/sharing/CareTeamPage'))
 const PatientsPage = lazy(() => import('./features/doctor/PatientsPage'))
 const PatientReportPage = lazy(() => import('./features/doctor/PatientReportPage'))
 
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
           { index: true, element: page(TodayPage) },
           { path: 'history', element: page(HistoryPage) },
           { path: 'reports', element: page(ReportsPage) },
+          { path: 'care-team', element: page(CareTeamPage) },
         ],
       },
     ],

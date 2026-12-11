@@ -21,7 +21,7 @@ export default function PatientsPage() {
 
   return (
     <>
-      <PageHeader title="Your patients" subtitle="Patients assigned to you. Open one to see their reports (read-only)." />
+      <PageHeader title="Your patients" subtitle="Patients who have shared their reports with you. Open one to see them (read-only)." />
       {patients.isError ? (
         <ErrorState error={patients.error} onRetry={patients.refetch} />
       ) : patients.isPending ? (
@@ -30,8 +30,8 @@ export default function PatientsPage() {
         </div>
       ) : !patients.data.length ? (
         <div className="card">
-          <EmptyState icon={UserRound} title="No patients assigned yet">
-            Patients appear here once they are assigned to you.
+          <EmptyState icon={UserRound} title="No patients yet">
+            Patients appear here when they share their reports with you from their Care team page, using your email.
           </EmptyState>
         </div>
       ) : (

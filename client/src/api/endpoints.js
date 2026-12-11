@@ -21,6 +21,12 @@ export const reportsApi = {
   trend: (month) => unwrap(api.get('/reports/trend', { params: { month } })),
 }
 
+export const sharingApi = {
+  list: () => unwrap(api.get('/sharing')),
+  share: (email) => unwrap(api.post('/sharing', { email })),
+  remove: (doctorId) => api.delete(`/sharing/${doctorId}`),
+}
+
 export const learnApi = {
   topic: (key) => unwrap(api.get(`/learn/${key}`)),
 }
