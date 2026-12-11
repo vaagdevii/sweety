@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, CalendarRange, LineChart } from 'lucide-react'
 import { formatDate, monthOf } from '../../lib/dates'
@@ -6,13 +5,9 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
 import { DayStory } from './DayStory'
 import { PeriodCard } from './PeriodCard'
 import { MonthCalendar } from './MonthCalendar'
-import { SlotPattern } from './SlotPattern'
 import { TimeInRange } from './TimeInRange'
-import { InsightTiles } from './InsightTiles'
 import { LearnCards } from './LearnCards'
 import { compareMonths } from './insights'
-
-const DailyAverageChart = lazy(() => import('./DailyAverageChart'))
 
 function Panel({ title, subtitle, children, className }) {
   return (
@@ -28,9 +23,8 @@ function Panel({ title, subtitle, children, className }) {
  * Patient-friendly reports for one person and one selected date, top to bottom:
  *   1. the day as a story          (daily report)
  *   2. month so far vs last month  (month-to-date + monthly reports)
- *   3. the month in colours, time in range, time-of-day pattern, daily average
- *   4. estimated A1c, streak, days logged
- *   5. "Good to know" articles from MedlinePlus, chosen from the readings
+ *   3. the month in colours and time in range
+ *   4. "Good to know" articles from MedlinePlus, chosen from the readings
  * Shared by the patient's Reports page and the doctor's read-only view (`fetchers` + `keyPrefix`).
  */
 export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
@@ -38,7 +32,6 @@ export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
   const monthName = formatDate(`${month}-01`, 'MMMM yyyy')
   const report = useQuery({ queryKey: [...keyPrefix, 'summary', date], queryFn: () => fetchers.summary(date) })
   const trend = useQuery({ queryKey: [...keyPrefix, 'trend', month], queryFn: () => fetchers.trend(month) })
-  const insights = useQuery({ queryKey: [...keyPrefix, 'insights', date], queryFn: () => fetchers.insights(date) })
 
   // Picking a day in the calendar shows it in the day story at the top of the page.
   const showDay = (day) => {
@@ -84,21 +77,6 @@ export function ReportsView({ date, onDateChange, keyPrefix, fetchers }) {
           </Panel>
         </div>
       )}
-
-      {points.length > 0 && (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <Panel title="Time of day" subtitle={`Average for each reading time · ${monthName}`}>
-            <SlotPattern points={points} />
-          </Panel>
-          <Panel title="Daily average" subtitle="One point per day; the green band is the target range.">
-            <Suspense fallback={<Skeleton className="h-56" />}>
-              <DailyAverageChart month={month} points={points} />
-            </Suspense>
-          </Panel>
-        </div>
-      )}
-
-      <InsightTiles insights={insights.data} />
 
       {points.length > 0 && <LearnCards points={points} />}
     </div>

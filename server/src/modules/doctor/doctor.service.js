@@ -23,9 +23,4 @@ async function patientTrend(doctorId, patientId, month) {
   return { patient, ...(await reports.getTrend(patientId, month)) };
 }
 
-async function patientInsights(doctorId, patientId, date) {
-  await assertAssigned(doctorId, patientId);
-  return reports.getInsights(patientId, date);
-}
-
-module.exports = { listPatients, patientReport, patientTrend, patientInsights };
+module.exports = { listPatients, patientReport, patientTrend };

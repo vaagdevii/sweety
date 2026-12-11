@@ -1,4 +1,4 @@
-const { addDays, getReportRanges } = require('../../utils/dates');
+const { getReportRanges } = require('../../utils/dates');
 const { bandOf } = require('../../utils/glucose');
 const { reportCache } = require('../../cache');
 const repo = require('./reports.repository');
@@ -34,43 +34,7 @@ async function buildTrend(userId, month) {
   return { month, range: { from, to }, points, bands };
 }
 
-// Estimated A1c from the average glucose (ADAG study: eAG = 28.7 × A1c − 46.7).
-// Shown only with enough data, and always labelled as an estimate, not a lab result.
-const A1C_MIN_DAYS = 14;
-const A1C_MIN_READINGS = 28;
-const estimateA1c = (avg) => Math.round(((avg + 46.7) / 28.7) * 10) / 10;
-
-/** Consecutive days with all four readings, ending on `date` (or the day before, if `date` isn't complete yet). */
-function streakFrom(completeDays, date) {
-  const set = new Set(completeDays);
-  let day = set.has(date) ? date : addDays(date, -1);
-  let streak = 0;
-  while (set.has(day)) {
-    streak += 1;
-    day = addDays(day, -1);
-  }
-  return streak;
-}
-
-async function buildInsights(userId, date) {
-  const [stats, complete] = await Promise.all([repo.last90Days(userId, date), repo.completeDays(userId, date)]);
-  const enough = stats.days >= A1C_MIN_DAYS && stats.readings >= A1C_MIN_READINGS;
-  return {
-    date,
-    estimatedA1c: {
-      value: enough ? estimateA1c(stats.average) : null,
-      average90: stats.average,
-      readings: stats.readings,
-      days: stats.days,
-      minDays: A1C_MIN_DAYS,
-    },
-    streak: { completeDays: streakFrom(complete, date) },
-    logging: { daysLogged: stats.daysLogged30, ofDays: 30 },
-  };
-}
-
 const getReport = (userId, date) => reportCache.remember(userId, 'summary', date, () => buildReport(userId, date));
 const getTrend = (userId, month) => reportCache.remember(userId, 'trend', month, () => buildTrend(userId, month));
-const getInsights = (userId, date) => reportCache.remember(userId, 'insights', date, () => buildInsights(userId, date));
 
-module.exports = { getReport, getTrend, getInsights, buildReport, buildTrend, buildInsights, estimateA1c, streakFrom };
+module.exports = { getReport, getTrend, buildReport, buildTrend };

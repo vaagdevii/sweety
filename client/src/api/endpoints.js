@@ -19,7 +19,6 @@ export const readingsApi = {
 export const reportsApi = {
   summary: (date) => unwrap(api.get('/reports', { params: { date } })),
   trend: (month) => unwrap(api.get('/reports/trend', { params: { month } })),
-  insights: (date) => unwrap(api.get('/reports/insights', { params: { date } })),
 }
 
 export const learnApi = {
@@ -30,5 +29,4 @@ export const doctorApi = {
   patients: () => unwrap(api.get('/doctor/patients')),
   summary: (patientId, date) => unwrap(api.get(`/doctor/patients/${patientId}/reports`, { params: { date } })),
   trend: (patientId, month) => unwrap(api.get(`/doctor/patients/${patientId}/trend`, { params: { month } })),
-  insights: (patientId, date) => unwrap(api.get(`/doctor/patients/${patientId}/insights`, { params: { date } })),
 }

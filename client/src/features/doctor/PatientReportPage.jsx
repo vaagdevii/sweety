@@ -12,11 +12,7 @@ export default function PatientReportPage() {
   const patientId = Number(useParams().patientId)
   const [date, setDate] = useState(todayIso)
   const fetchers = useMemo(
-    () => ({
-      summary: (d) => doctorApi.summary(patientId, d),
-      trend: (m) => doctorApi.trend(patientId, m),
-      insights: (d) => doctorApi.insights(patientId, d),
-    }),
+    () => ({ summary: (d) => doctorApi.summary(patientId, d), trend: (m) => doctorApi.trend(patientId, m) }),
     [patientId],
   )
   // Title from the (usually cached) patient list.

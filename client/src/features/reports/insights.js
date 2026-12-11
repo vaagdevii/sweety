@@ -1,4 +1,4 @@
-import { bandOf, MAX_READINGS_PER_DAY, SLOT_BY_KEY, SLOTS } from '../../lib/constants'
+import { bandOf, MAX_READINGS_PER_DAY, SLOT_BY_KEY } from '../../lib/constants'
 import { daysInMonth } from '../../lib/dates'
 
 /**
@@ -55,17 +55,6 @@ export function monthDays(month, points) {
     const average = values.length ? avg(values) : null
     return { date, day: i + 1, count: values.length, average, band: average === null ? null : bandOf(average) }
   })
-}
-
-/** Average per time of day, plus the slot that runs furthest from the target range. */
-export function slotPattern(points) {
-  const rows = SLOTS.map((slot) => {
-    const values = points.filter((p) => p.slot === slot.key).map((p) => p.value)
-    return { slot: slot.key, count: values.length, average: values.length ? avg(values) : null }
-  })
-  const distance = (v) => (v > 180 ? v - 180 : v < 70 ? 70 - v : 0)
-  const toughest = rows.filter((r) => r.average !== null && distance(r.average) > 0).sort((a, b) => distance(b.average) - distance(a.average))[0]
-  return { rows, toughest: toughest ?? null }
 }
 
 /** Which MedlinePlus topics are relevant, given this month's readings. */

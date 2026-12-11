@@ -43,35 +43,4 @@ async function readingsBetween(userId, from, to) {
   return rows;
 }
 
-/**
- * Figures for the "insights" tiles, from one index range scan over the last 90 days:
- * reading count, distinct days and average (for the estimated A1c), days logged in the last 30.
- */
-async function last90Days(userId, date) {
-  const { rows } = await query(
-    `SELECT COUNT(*)::int                                                  AS readings,
-            COUNT(DISTINCT reading_date)::int                              AS days,
-            ROUND(AVG(value_mgdl), 1)::float8                              AS average,
-            COUNT(DISTINCT reading_date) FILTER (WHERE reading_date > $2::date - 30)::int AS "daysLogged30"
-       FROM readings
-      WHERE user_id = $1 AND reading_date BETWEEN $2::date - 89 AND $2::date`,
-    [userId, date],
-  );
-  return rows[0];
-}
-
-/** Days (newest first, up to a year back) on which all four slots were logged. */
-async function completeDays(userId, date) {
-  const { rows } = await query(
-    `SELECT reading_date AS date
-       FROM readings
-      WHERE user_id = $1 AND reading_date BETWEEN $2::date - 365 AND $2::date
-      GROUP BY reading_date
-     HAVING COUNT(*) = 4
-      ORDER BY reading_date DESC`,
-    [userId, date],
-  );
-  return rows.map((r) => r.date);
-}
-
-module.exports = { summary, readingsOn, readingsBetween, last90Days, completeDays };
+module.exports = { summary, readingsOn, readingsBetween };

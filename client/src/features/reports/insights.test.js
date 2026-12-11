@@ -1,4 +1,4 @@
-import { compareMonths, dayVerdict, learnTopics, monthDays, slotPattern } from './insights'
+import { compareMonths, dayVerdict, learnTopics, monthDays } from './insights'
 
 const r = (slot, value, date = '2026-12-10') => ({ slot, value, date })
 
@@ -33,12 +33,6 @@ test('monthDays fills every day of the month', () => {
   expect(days).toHaveLength(28)
   expect(days[2]).toMatchObject({ date: '2026-02-03', count: 2, average: 150 })
   expect(days[3].band).toBeNull()
-})
-
-test('slotPattern finds the toughest time of day', () => {
-  const { toughest } = slotPattern([r('after_dinner', 230), r('after_dinner', 210), r('after_lunch', 150)])
-  expect(toughest).toMatchObject({ slot: 'after_dinner', average: 220 })
-  expect(slotPattern([r('after_lunch', 150)]).toughest).toBeNull()
 })
 
 test('learnTopics follows the readings', () => {

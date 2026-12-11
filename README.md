@@ -43,13 +43,12 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 1. **The day as a story:** a verdict ("Great day!", "Watch for lows"), one or two sentences ("3 of 4 readings were in the target range. Highest was 260 mg/dl after dinner."), and the day drawn as a sunrise → night timeline of the four readings.
 2. **This month vs last month:** a speedometer gauge for each average (low · target · high zones) and a comparison sentence ("21.1 mg/dl lower than last month").
 3. **Your month in colours:** a calendar where each day is tinted by its average, with one dot per reading; tap a day to open it.
-4. **Time of day:** which reading time runs highest or lowest ("After dinner runs highest, averaging 212 mg/dl").
-5. **Estimated A1c, full-day streak and days logged:** the A1c estimate is shown only with at least 14 days of data and is labelled as a rough guide, not a lab result.
-6. **Good to know:** articles from **MedlinePlus** (U.S. National Library of Medicine, free public API), chosen from the month's readings: lows → *Know the signs of low blood sugar*; highs → *high blood sugar*; each with the official summary, the symptoms to watch for, and a link to the full page.
+4. **Time in range:** a donut showing the share of the month's readings that were low, in range or high.
+5. **Good to know:** articles from **MedlinePlus** (U.S. National Library of Medicine, free public API), chosen from the month's readings: lows → *Know the signs of low blood sugar*; highs → *high blood sugar*; each with the official summary, the symptoms to watch for, and a link to the full page.
 
 **Bonus (all implemented)**
 - **Pagination:** `GET /api/readings?page=1&limit=20` returns `{ data, meta: { page, limit, total, pages } }`; the History page pages through it.
-- **Charts:** a daily-average line over the month (Recharts, with the 70–180 target zone shaded), plus a time-in-range donut, speedometer gauges, a colour calendar and time-of-day bars (plain SVG).
+- **Charts:** a month colour calendar, speedometer gauges for the averages and a time-in-range donut, drawn as plain SVG (no chart library). I chose these over line charts because patients read them at a glance.
 - **Docker:** `docker-compose.yml` starts PostgreSQL, Redis, the API, the reminder worker and the web app (nginx).
 - **Frontend tests:** React Testing Library tests for the reading form.
 - **Redis caching:** report results are cached and invalidated whenever a reading changes.
@@ -176,12 +175,10 @@ All responses are JSON. Errors are always `{ "error": { "message", "field?", "fi
 | GET / PATCH / DELETE | `/api/readings/:id` | patient | One of your readings |
 | GET | `/api/reports?date=` | patient | Daily, month-to-date and monthly reports (default: today) |
 | GET | `/api/reports/trend?month=YYYY-MM` | patient | Chart points + low / in-range / high counts |
-| GET | `/api/reports/insights?date=` | patient | Estimated A1c (90 days), full-day streak, days logged (30 days) |
 | GET | `/api/learn/:topic` | any | `low` · `high` · `glucose`: a MedlinePlus article card, or `null` if MedlinePlus is unreachable |
 | GET | `/api/doctor/patients` | doctor | Assigned patients with their latest reading |
 | GET | `/api/doctor/patients/:id/reports?date=` | doctor | Read-only reports for an assigned patient |
 | GET | `/api/doctor/patients/:id/trend?month=` | doctor | Read-only trend |
-| GET | `/api/doctor/patients/:id/insights?date=` | doctor | Read-only insights |
 | GET | `/api/health` | – | Liveness + DB check |
 
 Slots: `morning_fasting`, `after_breakfast`, `after_lunch`, `after_dinner`.
@@ -211,14 +208,14 @@ reminder_logs    UNIQUE (user_id, log_date)                 makes the job idempo
 - **Bulk seed:** readings are inserted with a single `INSERT … SELECT * FROM unnest(…)`.
 - **External content is fetched server-side and cached for 24 h** (Redis, or memory without it), with a 6-second timeout. MedlinePlus HTML is converted to plain text on the server, so the browser never renders third-party markup; if MedlinePlus is down the card is simply hidden.
 - **Dates are strings end to end** (`'YYYY-MM-DD'`, with the pg DATE parser overridden), so no time-zone conversion can shift a reading to another day. "Today" is computed in `APP_TIMEZONE`.
-- **Client:** every page is code-split, Recharts loads only on the Reports page, TanStack Query caches server data and refetches only what a change invalidates, and static assets are served with long-lived cache headers by nginx.
+- **Client:** every page is code-split, report visuals are lightweight SVG (no chart library), TanStack Query caches server data and refetches only what a change invalidates, and static assets are served with long-lived cache headers by nginx.
 - **Security:** helmet headers, CORS limited to the client origin, a 10 kB JSON body limit, rate-limited auth endpoints, parameterised SQL only, a timing-safe login (an unknown email costs the same bcrypt time), and secrets redacted from logs.
 
 ## Testing
 
 ```bash
-cd server && npm test     # 70 tests: dates, validation, cache, auth, readings, reports, insights, MedlinePlus parsing, doctor, reminder job
-cd client && npm test     # 24 tests: reading form (React Testing Library), plain-language insights, bands, dates
+cd server && npm test     # 66 tests: dates, validation, cache, auth, readings, reports, MedlinePlus parsing, doctor, reminder job
+cd client && npm test     # 23 tests: reading form (React Testing Library), plain-language report wording, bands, dates
 ```
 
 Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migrations before each run. They cover every validation message, data isolation between users, report maths and rounding (including January and leap years), cache invalidation, doctor access rules, and running the reminder job twice without duplicates.
@@ -233,7 +230,6 @@ Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migratio
 - The Low (< 70) / In range (70–180) / High (> 180) bands are common reference values used only for colour-coding and time-in-range. They are not medical advice, and the app says so.
 - Doctors are created by an admin (the seed script) rather than through public sign-up; sign-up always creates a patient account. Assignments live in `doctor_patients`.
 - Editing a reading may change its value, slot or date; the same rules apply, excluding the reading being edited.
-- **Estimated A1c** uses the ADAG formula (A1c = (average glucose + 46.7) ÷ 28.7) on the last 90 days. Finger-stick readings at four fixed times are not a continuous average, so the figure is shown only with ≥ 14 days and ≥ 28 readings and is labelled as a rough guide.
 - "Good to know" content comes from MedlinePlus (U.S. National Library of Medicine) and is credited and linked on every card.
 
 **What I'd improve with more time**

@@ -22,8 +22,4 @@ router.get('/patients/:patientId/trend', validate({ params: patientParams, query
   res.json({ data: await doctor.patientTrend(req.user.id, req.valid.params.patientId, req.valid.query.month) });
 });
 
-router.get('/patients/:patientId/insights', validate({ params: patientParams, query: reportQuerySchema }), async (req, res) => {
-  res.json({ data: await doctor.patientInsights(req.user.id, req.valid.params.patientId, req.valid.query.date) });
-});
-
 module.exports = router;
