@@ -1,6 +1,6 @@
 # Sweety – Blood Glucose Tracker
 
-Sweety lets a person with diabetes log up to **four blood glucose readings a day** (Morning fasting, After breakfast, After lunch, After dinner) and see **daily, month-to-date and monthly reports**. A doctor account can follow the patients assigned to it.
+Sweety lets a person with diabetes log up to **four blood glucose readings a day** (Morning fasting, After breakfast, After lunch, After dinner) and see **daily, month-to-date and monthly reports**, explained in plain words. Patients can share their reports with their doctor, who gets a read-only view.
 
 **Stack:** React 19 + Vite · Node.js + Express 5 · PostgreSQL · Redis + BullMQ (optional) · Docker
 
@@ -60,7 +60,9 @@ Sweety lets a person with diabetes log up to **four blood glucose readings a day
 - The 4-slot board makes the "one per slot" rule visible: logged slots show the value, a band label and a range bar; open slots invite you to log one; taken slots are disabled in the form.
 - A live **Low / In range / High** preview as you type a value.
 - Delete with **Undo**, skeleton loading states, friendly empty and error states, toasts.
-- Responsive: sidebar on desktop, top bar + bottom tabs on mobile. Keyboard accessible (focus-trapped dialog, visible focus, labelled controls). Colour is never the only signal (bands always have text). Respects "reduce motion".
+- Responsive and tested at 320px and 375px phone widths: sidebar on desktop; top bar, bottom tabs and bottom-sheet dialogs on phones; History becomes a tappable list (tap a reading to edit or delete it); 16px inputs so iPhones don't zoom; no sideways scrolling on any screen.
+- Keyboard accessible (focus-trapped dialog, visible focus, labelled controls). Colour is never the only signal (bands always have text). Respects "reduce motion".
+- The login page has one-click **Patient** and **Doctor** demo cards.
 
 ---
 
@@ -141,10 +143,10 @@ sweety/
 │   ├── src/
 │   │   ├── config/        env (validated with zod), pg pool
 │   │   ├── db/            migrations/*.sql, migrate.js, seed.js
-│   │   ├── modules/       auth · readings · reports · doctor
+│   │   ├── modules/       auth · readings · reports · sharing · doctor · learn (MedlinePlus)
 │   │   │                  each: routes → controller → service → repository (SQL)
 │   │   ├── middleware/    auth (JWT + roles), validate (zod), error handler
-│   │   ├── cache/         Redis client + versioned report cache
+│   │   ├── cache/         Redis client, versioned per-user report cache, shared content cache
 │   │   ├── jobs/          BullMQ worker + idempotent reminder job
 │   │   ├── utils/         AppError, dates, slots, glucose bands, logger
 │   │   ├── app.js         builds the Express app (used by tests)
@@ -154,7 +156,7 @@ sweety/
 │   └── src/
 │       ├── api/           axios client + every endpoint in one file
 │       ├── components/ui/ Button, Field, Modal, DateNav, BandPill, EmptyState…
-│       ├── features/      auth · readings · reports · doctor (pages + their parts)
+│       ├── features/      auth · readings · reports · sharing · doctor (pages + their parts)
 │       ├── layout/        AppShell (sidebar / mobile tabs), route guards
 │       └── lib/           slots + bands, date helpers, validation schemas
 └── docker-compose.yml
@@ -181,7 +183,7 @@ All responses are JSON. Errors are always `{ "error": { "message", "field?", "fi
 | POST | `/api/sharing` | patient | `{ email }`: share my reports with that doctor (read-only) |
 | DELETE | `/api/sharing/:doctorId` | patient | Stop sharing with that doctor |
 | GET | `/api/doctor/patients` | doctor | Patients who shared with me, with their latest reading |
-| GET | `/api/doctor/patients/:id/reports?date=` | doctor | Read-only reports for an assigned patient |
+| GET | `/api/doctor/patients/:id/reports?date=` | doctor | Read-only reports for a patient who shared with you |
 | GET | `/api/doctor/patients/:id/trend?month=` | doctor | Read-only trend |
 | GET | `/api/health` | – | Liveness + DB check |
 
@@ -222,7 +224,7 @@ cd server && npm test     # 72 tests: dates, validation, cache, auth, readings, 
 cd client && npm test     # 24 tests: reading form (React Testing Library), plain-language report wording, bands, dates
 ```
 
-Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migrations before each run. They cover every validation message, data isolation between users, report maths and rounding (including January and leap years), cache invalidation, doctor access rules, and running the reminder job twice without duplicates.
+Server tests run against `TEST_DATABASE_URL`, which is rebuilt from the migrations before each run. They cover every validation message, data isolation between users, report maths and rounding (including January and leap years), cache invalidation, sharing and revoking access, doctor access rules, MedlinePlus parsing (and what happens when it is offline), and running the reminder job twice without duplicates.
 
 ## Notes
 
