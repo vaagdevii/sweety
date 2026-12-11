@@ -1,5 +1,5 @@
 {
-  "name": "client",
+  "name": "sweety-client",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -43,5 +43,6 @@
   },
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "description": "Sweety web app: React + Vite"
 }

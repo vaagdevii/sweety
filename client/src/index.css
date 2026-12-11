@@ -1,1 +1,63 @@
 @import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────────────────────
+   One brand hue (grape violet), slate neutrals, and three glucose-band colours that
+   are used ONLY for band meaning (low / in range / high), never for decoration. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, sans-serif;
+
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+
+  --color-low: #b45309;
+  --color-low-soft: #fef3c7;
+  --color-ok: #047857;
+  --color-ok-soft: #d1fae5;
+  --color-high: #be123c;
+  --color-high-soft: #ffe4e6;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 40px -16px rgb(76 29 149 / 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-dvh bg-slate-50 font-sans text-slate-700 antialiased;
+    background-image: radial-gradient(60rem 30rem at 100% -10%, rgb(139 92 246 / 0.08), transparent 70%);
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight text-slate-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  /* Hide number spinners: values are typed, and the arrows invite off-by-one taps. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility card {
+  @apply rounded-2xl border border-slate-200/70 bg-white shadow-(--shadow-card);
+}
