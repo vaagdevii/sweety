@@ -17,4 +17,9 @@ router.get('/trend', validate({ query: trendQuerySchema }), async (req, res) => 
   res.json({ data: await reports.getTrend(req.user.id, req.valid.query.month) });
 });
 
+// GET /api/reports/insights?date= → estimated A1c, logging streak, days logged
+router.get('/insights', validate({ query: reportQuerySchema }), async (req, res) => {
+  res.json({ data: await reports.getInsights(req.user.id, req.valid.query.date) });
+});
+
 module.exports = router;
