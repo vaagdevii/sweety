@@ -13,6 +13,7 @@ const readingRoutes = require('./modules/readings/readings.routes');
 const reportRoutes = require('./modules/reports/reports.routes');
 const doctorRoutes = require('./modules/doctor/doctor.routes');
 const learnRoutes = require('./modules/learn/learn.routes');
+const sharingRoutes = require('./modules/sharing/sharing.routes');
 
 /** Builds the Express app without listening, so tests can drive it with Supertest. */
 function createApp() {
@@ -48,6 +49,7 @@ function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/doctor', doctorRoutes);
   app.use('/api/learn', learnRoutes);
+  app.use('/api/sharing', sharingRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
