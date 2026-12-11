@@ -16,7 +16,7 @@ export function ServerWakeNotice() {
   useEffect(() => {
     let done = false
     const timer = setTimeout(() => !done && setWaking(true), SHOW_AFTER_MS)
-    fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(90_000) })
+    fetch(`${API_BASE}/ping`, { signal: AbortSignal.timeout(90_000) })
       .catch(() => {})
       .finally(() => {
         done = true

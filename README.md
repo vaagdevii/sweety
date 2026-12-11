@@ -114,7 +114,7 @@ Web app on **Vercel**, API on **Render** (`render.yaml`), PostgreSQL on **Neon**
 2. **Render:** New → Blueprint → this repo. Set `DATABASE_URL` (Neon) and `CLIENT_ORIGIN` (your Vercel URL). `JWT_SECRET` is generated, migrations run on every deploy and `/api/health` is the health check.
 3. **Vercel:** import the repo with root directory `client` and set `VITE_API_URL=https://<render-service>.onrender.com/api`. `client/vercel.json` handles SPA routes and asset caching.
 
-The free Render service sleeps when idle; the app shows a "Waking up the demo server…" notice and waits up to a minute instead of failing.
+The API runs in Render's **Singapore** region, next to the Neon database (AWS Singapore), so each query stays in one data centre. The free Render service sleeps when idle; the app shows a "Waking up the demo server…" notice and waits up to a minute instead of failing. To keep it awake, point a free uptime monitor at `/api/ping` (it doesn't touch the database, so Neon can still sleep).
 
 ## Scripts
 

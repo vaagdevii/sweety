@@ -30,7 +30,7 @@ function createApp() {
       pinoHttp({
         logger,
         // Docker's health check hits /api/health every 10 s; logging it would bury real traffic.
-        autoLogging: { ignore: (req) => req.url === '/api/health' },
+        autoLogging: { ignore: (req) => req.url === '/api/health' || req.url === '/api/ping' },
         // One compact line per request instead of every header.
         serializers: {
           req: (req) => ({ method: req.method, url: req.url }),
@@ -39,6 +39,10 @@ function createApp() {
       }),
     );
   }
+
+  // Keep-alive for uptime monitors: answers without touching the database, so pinging it
+  // keeps a free-tier server awake without keeping the database awake too.
+  app.get('/api/ping', (_req, res) => res.json({ status: 'ok' }));
 
   app.get('/api/health', async (_req, res) => {
     await query('SELECT 1');

@@ -5,6 +5,9 @@ services:
     name: sweety-api
     runtime: node
     plan: free
+    # Same region as the Neon database (AWS ap-southeast-1) and close to users in India:
+    # every query stays inside Singapore instead of crossing the Pacific.
+    region: singapore
     rootDir: server
     buildCommand: npm ci --omit=dev
     # Apply pending migrations on every deploy, then start the API.
